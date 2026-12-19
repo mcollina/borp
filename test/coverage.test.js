@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { match, doesNotMatch, fail, equal, AssertionError } from 'node:assert'
 import { execa } from 'execa'
 import { join } from 'desm'
-import { mkdtemp, rm, cp, access } from 'node:fs/promises'
+import { mkdtemp, rm, cp, access, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 delete process.env.GITHUB_ACTION
@@ -42,6 +42,26 @@ test('coverage supports html reporter', async () => {
   } finally {
     await rm(tmpDir, { recursive: true, force: true })
   }
+})
+
+test('coverage discovers untested files with all enabled', async (t) => {
+  const cwd = await mkdtemp(path.join(path.dirname(borp), '.test-coverage-all-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+
+  await Promise.all([
+    writeFile(path.join(cwd, 'example.test.cjs'), "require('node:test')('example', () => {})\n"),
+    writeFile(path.join(cwd, 'untested.cjs'), 'module.exports = 42\n'),
+    writeFile(path.join(cwd, 'excluded.cjs'), 'module.exports = 0\n'),
+    writeFile(path.join(cwd, '.c8rc.json'), JSON.stringify({
+      all: true,
+      include: ['*.cjs'],
+      exclude: ['excluded.cjs']
+    }))
+  ])
+
+  const { stdout } = await execa('node', [borp, '--coverage'], { cwd })
+  match(stdout, /untested\.cjs\s*\|\s*0\s*\|/)
+  doesNotMatch(stdout, /excluded\.cjs/)
 })
 
 test('coverage excludes', async () => {
