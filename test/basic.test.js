@@ -1,6 +1,6 @@
 import { test, run } from 'node:test'
 import { strictEqual } from 'node:assert'
-import { glob } from 'glob'
+import { globSync } from 'node:fs'
 import { join } from 'node:path'
 
 // node:test's run() refuses to spawn files when NODE_TEST_CONTEXT is set
@@ -25,9 +25,13 @@ async function consumeStream (stream) {
   }
 }
 
+function fixtureFiles (cwd, pattern) {
+  return globSync(pattern, { cwd }).map(file => join(cwd, file))
+}
+
 test('ts-esm', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'ts-esm')
-  const files = await glob('**/*.test.ts', { cwd, absolute: true })
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'ts-esm')
+  const files = fixtureFiles(cwd, '**/*.test.ts')
 
   const stream = runIsolated({ files, cwd })
 
@@ -42,7 +46,7 @@ test('ts-esm', async () => {
 })
 
 test('ts-esm with named files', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'ts-esm')
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'ts-esm')
   const files = [join(cwd, 'test/add.test.ts')]
 
   const stream = runIsolated({ files, cwd })
@@ -58,8 +62,8 @@ test('ts-esm with named files', async () => {
 })
 
 test('pattern', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'ts-esm')
-  const files = await glob('test/*2.test.ts', { cwd, absolute: true })
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'ts-esm')
+  const files = fixtureFiles(cwd, 'test/*2.test.ts')
 
   const stream = runIsolated({ files, cwd })
 
@@ -74,8 +78,8 @@ test('pattern', async () => {
 })
 
 test('no files', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'ts-esm')
-  const files = await glob('**/*.test.ts', { cwd, absolute: true })
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'ts-esm')
+  const files = fixtureFiles(cwd, '**/*.test.ts')
 
   const stream = runIsolated({ files, cwd })
 
@@ -90,8 +94,8 @@ test('no files', async () => {
 })
 
 test('ts-esm2', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'ts-esm2')
-  const files = await glob('**/*.test.ts', { cwd, absolute: true })
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'ts-esm2')
+  const files = fixtureFiles(cwd, '**/*.test.ts')
 
   const stream = runIsolated({ files, cwd })
 
@@ -106,8 +110,8 @@ test('ts-esm2', async () => {
 })
 
 test('js-esm', async () => {
-  const cwd = join(import.meta.url, '..', 'fixtures', 'js-esm')
-  const files = await glob('**/*.test.js', { cwd, absolute: true })
+  const cwd = join(import.meta.dirname, '..', 'fixtures', 'js-esm')
+  const files = fixtureFiles(cwd, '**/*.test.js')
 
   const stream = runIsolated({ files, cwd })
 

@@ -8,7 +8,7 @@ Borp is self-hosted, i.e. Borp runs its own tests.
 
 ## Requirements
 
-- Node.js >= 22.6.0 (22.19.0+ or 24.x+ recommended for best TypeScript support)
+- Node.js >= 22.18.0
 
 ## Install
 
@@ -41,7 +41,9 @@ borp --reporter ./lib/some-reporter.mjs
 borp 'test/**/*.test.js' '!test/**/node_modules/**/*.test.js'
 ```
 
-Borp will automatically run all test files matching `*.test.{js|ts|mts|cts}`.
+Borp discovers test files with the pattern `**/*.test.{js,mjs,cjs,ts,mts,cts}`.
+
+Test selection uses [Node.js native globbing](https://nodejs.org/api/fs.html#fspromisesglobpattern-options) for `--pattern`, `--ignore`, and globs passed as test files. Use forward slashes in patterns, including on Windows; backslashes are not escapes. Wildcards in ignore patterns do not match a leading dot. To ignore dotfiles explicitly, use a pattern such as `**/.*.test.js`.
 
 ## TypeScript Support
 
