@@ -40,4 +40,4 @@ jobs:
       - run: npm publish --access public --tag ${{ inputs.prerelease == true && 'next' || 'latest' }}
       - name: 'Create release notes'
         run: |
-          npx @matteo.collina/release-notes -a ${{ secrets.GITHUB_TOKEN }} -t v${{ inputs.version }} -r mcollina -o borp ${{ github.event.inputs.prerelease == 'true' && '-p' || '' }} -c ${{ github.ref }}
+          npx @matteo.collina/release-notes -a ${{ secrets.GITHUB_TOKEN }} -t v${{ inputs.version }} -r borp -o mcollina ${{ github.event.inputs.prerelease == 'true' && '-p' || '' }} -c ${{ github.ref }}
